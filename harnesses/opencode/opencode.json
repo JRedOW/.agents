@@ -40,20 +40,6 @@
     "todoread": "allow",
     "todowrite": "allow"
   },
-  "provider": {
-    "litellm": {
-      "npm": "@ai-sdk/openai-compatible",
-      "name": "LiteLLM",
-      "options": {
-        "baseURL": "https://litellm.jnet.moe/v1"
-      },
-      "models": {
-        "opencode-go/mimo-v2.5": {
-          "name": "OpenCode Go Mimo v2.5"
-        }
-      }
-    }
-  },
   "plugin": [
     "@dietrichgebert/ponytail@5.3.3",
     "./plugins/caveman"
