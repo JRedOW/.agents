@@ -194,6 +194,23 @@ printf '{"edited":true}\n' > "$H4/harnesses/$OB/opencode.json"
 run "$H4" opencode
 expect_json "seeded opencode.json never overwritten" "$H4/harnesses/$OB/opencode.json" \
   '. == {"edited":true}'
+# existing Claude settings take template values and keep live-only keys
+printf '{"base":false,"local":{"hook":1},"o":{"x":9,"mine":1},"a":[9]}\n' > "$H4/harnesses/$CB/settings.json"
+printf '{"base":false,"local":true}\n' > "$H4/harnesses/claude/settings.json"
+run "$H4" claude
+expect_json "live profile settings synced, local keys kept" "$H4/harnesses/$CB/settings.json" \
+  '. == {"base":true,"local":{"hook":1},"o":{"keep":1,"x":2,"mine":1,"new":{}},"a":[9,1,2,3],"profile":true}'
+expect_json "live base settings synced, local keys kept" "$H4/harnesses/claude/settings.json" \
+  '.base == true and .local == true'
+printf '{broken\n' > "$H4/harnesses/$CB/settings.json"
+if ! run "$H4" claude "$TMP/broken.err" && grep -q "left unchanged" "$TMP/broken.err" \
+  && [ "$(cat "$H4/harnesses/$CB/settings.json")" = '{broken' ]; then
+  pass "unparseable live settings left unchanged"
+else
+  die "unparseable live settings left unchanged"
+fi
+rm "$H4/harnesses/$CB/settings.json"
+run "$H4" claude "$TMP/profile.err"
 if grep -q "unknown profile 'codign'" "$TMP/profile.err"; then
   pass "unknown profile warns with name"
 else
@@ -327,8 +344,9 @@ for tpl in "$H6"/harnesses/*/profiles/*/*.template.json; do
   else
     die "real $rel regenerates byte for byte"
   fi
-  # live copies are seed-once and may hold hand edits, so drift only warns
-  if [ -f "$ROOT/$rel" ] && ! cmp -s <(jq -S . "$ROOT/$rel") <(jq -S . "$out"); then
+  # live opencode copies are seed-once and may hold hand edits, so drift only
+  # warns; Claude settings are synced by link.sh and may hold extra local keys
+  if [ "${rel##*/}" = opencode.json ] && [ -f "$ROOT/$rel" ] && ! cmp -s <(jq -S . "$ROOT/$rel") <(jq -S . "$out"); then
     echo "WARN    $ROOT/$rel differs from a fresh merge; delete it and rerun link.sh if unedited" >&2
   fi
 done

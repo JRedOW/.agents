@@ -551,6 +551,36 @@ seed_config() {
   fi
 }
 
+# sync_settings <live> <base> [patch]: like seed_config, but an existing live
+# file gets the template values merged in. Template keys win; live-only keys
+# (Orca hooks, local plugins) stay.
+# shortcut: keys and array items removed from a template stay in the live file,
+# set the key to false/null in the template or edit the live file by hand.
+sync_settings() {
+  local live="$1" base="$2" patch="${3-}" tmp
+  if [ ! -e "$live" ] || [ ! -f "$base" ]; then
+    seed_config "$@"
+    return
+  fi
+  tmp="$(mktemp -d "$live.XXXXXX")"
+  # cp -p keeps the file mode; mv swaps the result in atomically
+  if cp -p "$live" "$tmp/out" && merge_json "$live" "$base" > "$tmp/base" \
+    && if [ -n "$patch" ]; then merge_json "$tmp/base" "$patch"; else cat "$tmp/base"; fi > "$tmp/out" \
+    && jq -e 'type == "object"' "$tmp/out" >/dev/null; then
+    if [ "$(jq -S . "$live")" = "$(jq -S . "$tmp/out")" ]; then
+      echo "ok      $live"
+    else
+      mv "$tmp/out" "$live"
+      echo "synced  $live <- ${base#"$HUB"/}${patch:+ + ${patch#"$HUB"/}}"
+    fi
+    rm -rf "$tmp"
+  else
+    rm -rf "$tmp"
+    echo "ERROR   could not sync $live (needs jq and plain JSON); left unchanged" >&2
+    return 1
+  fi
+}
+
 # Base harness files a profile dir links back to. A real file at the same
 # path in the profile dir (e.g. an opencode.json seeded from a template)
 # is kept.
@@ -582,7 +612,7 @@ build_profile() {
     claude)
       patch="$HUB/$root/settings.template.json"
       [ -f "$patch" ] || patch=""
-      seed_config "$HUB/$root/settings.json" "$HUB/harnesses/claude/settings.template.json" "$patch"
+      sync_settings "$HUB/$root/settings.json" "$HUB/harnesses/claude/settings.template.json" "$patch"
       ;;
     opencode)
       # without a template, the shared links below point at the base opencode.json
@@ -645,7 +675,7 @@ profile_has() {
 
 for harness in "${SELECTED[@]}"; do
   if [ "$harness" = "claude" ]; then
-    seed_config "$HUB/harnesses/claude/settings.json" "$HUB/harnesses/claude/settings.template.json"
+    sync_settings "$HUB/harnesses/claude/settings.json" "$HUB/harnesses/claude/settings.template.json"
   fi
 
   if [ "$LINKUP" -ne 1 ]; then

@@ -18,7 +18,9 @@ Profiles are alternate harness config dirs, used by pointing `CLAUDE_CONFIG_DIR`
    - Claude: `harnesses/claude/profiles/<name>/settings.template.json`, merged onto the base `settings.template.json`. Without it, the profile copies the base template.
    - opencode: `harnesses/opencode/profiles/<name>/opencode.template.json`, merged onto the base `opencode.json`. Without it, the profile links the base `opencode.json`.
 
-   The merged `settings.json` / `opencode.json` is written once and never overwritten, so live edits survive. To pick up base or template changes, delete the generated file and rerun `link.sh`.
+   Claude: each `link.sh` run syncs the templates into the live `settings.json`. Template values win and live-only keys stay. Keys removed from a template stay in the live file; delete them there by hand.
+
+   opencode: the merged `opencode.json` is written once and never overwritten. To pick up base or template changes, delete it and rerun `link.sh`.
 4. Run `scripts/link.sh`, then open a new shell so `scripts/profiles.sh` defines the launchers.
 
 Each Claude profile has its own login, history, and `.claude.json`, so log in once per profile. Removing a row unlinks the profile's hub links but keeps the dir; delete it by hand.
