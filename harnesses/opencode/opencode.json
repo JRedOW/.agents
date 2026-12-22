@@ -41,7 +41,7 @@
     "todowrite": "allow"
   },
   "plugin": [
-    "@dietrichgebert/ponytail@5.3.3",
+    "@dietrichgebert/ponytail@5.4.0",
     "./plugins/caveman"
   ],
   "mcp": {

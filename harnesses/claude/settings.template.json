@@ -1,7 +1,7 @@
 {
   "theme": "dark",
   "model": "opus",
-  "modelSettings": {"claude-opus-5-5": {"effortLevel": "high"}},
+  "modelSettings": {"claude-opus-5-6": {"effortLevel": "high"}},
   "permissions": {
     "defaultMode": "auto",
     "deny": ["Bash(git push:*)"]
@@ -15,7 +15,7 @@
       "source": {"source": "github", "repo": "JuliusBrussee/caveman", "ref": "v5.1.0"}
     },
     "ponytail": {
-      "source": {"source": "github", "repo": "DietrichGebert/ponytail", "ref": "v5.3.3"}
+      "source": {"source": "github", "repo": "DietrichGebert/ponytail", "ref": "v5.4.0"}
     },
     "hub-mcp": {
       "source": {"source": "directory", "path": "~/.agents/harnesses/claude/marketplace"}
@@ -24,6 +24,7 @@
   "enabledPlugins": {
     "caveman@caveman": true,
     "ponytail@ponytail": true,
-    "context7@hub-mcp": true
+    "context7@hub-mcp": true,
+    "mcp-for-blender@hub-mcp": false
   }
 }
