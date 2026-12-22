@@ -1,9 +1,9 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "plan",
-  "lsp": true,
   "permission": {
     "*": "ask",
+    "execute": "allow",
     "bash": {
       "git diff *": "allow",
       "git log *": "allow",

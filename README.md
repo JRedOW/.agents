@@ -37,7 +37,7 @@ Hub assets may be grouped into folders one level deep (`skills/caveman/`, `agent
 
 Profiles are declared in [PROFILES.md](PROFILES.md). For each listed harness, `link.sh` builds a full config dir at `harnesses/<harness>/profiles/<name>/`: per-item links (with the profile's `<name>` rules active), links back to the base `CLAUDE.md`/`AGENTS.md`, `opencode.json` and `plugins/caveman`, and a seeded config. A profile's `settings.template.json` (Claude) or `opencode.template.json` (opencode) holds only its differences; `link.sh` deep-merges it onto the base with `jq` and writes `settings.json` / `opencode.json`. Later runs sync template values into `settings.json` and leave `opencode.json` alone (see [PROFILES.md](PROFILES.md)). Without a template, Claude copies the base template and opencode links the base `opencode.json`. The base dir never fires profile rules.
 
-Use a profile by pointing the harness at its dir. `source ~/.agents/scripts/profiles.sh` in your shell rc defines one alias per profile and harness, e.g. `claude-blender` (`CLAUDE_CONFIG_DIR=…/harnesses/claude/profiles/blender claude`) and `opencode-blender` (`OPENCODE_CONFIG_DIR=…`). `CLAUDE_CONFIG_DIR` replaces `~/.claude` entirely, including login, history and `.claude.json`, so each Claude profile needs its own login. opencode 1.19 loads `OPENCODE_CONFIG_DIR` on top of `~/.config/opencode` (except `AGENTS.md`, which it replaces); v2 replaces the global dir. Orca hooks are not added to profiles.
+Use a profile by pointing the harness at its dir. `source ~/.agents/scripts/profiles.sh` in your shell rc defines one alias per profile and harness, e.g. `claude-blender` (`CLAUDE_CONFIG_DIR=…/harnesses/claude/profiles/blender claude`) and `opencode-blender` (`OPENCODE_CONFIG_DIR=… opencode --standalone`). `CLAUDE_CONFIG_DIR` replaces `~/.claude` entirely, including login, history and `.claude.json`, so each Claude profile needs its own login. In opencode 2, `OPENCODE_CONFIG_DIR` replaces `~/.config/opencode`. `--standalone` is required because the shared background service ignores the variable from later launches. Orca hooks are not added to profiles.
 
 ## How each tool finds things
 
@@ -60,7 +60,7 @@ git clone https://github.com/JRedOW/.agents.git ~/.agents
 ~/.agents/scripts/link.sh
 ```
 
-`link.sh` is idempotent, refuses to clobber real files, and prunes stale links pointing into the hub. Run it after cloning (required: harness links for all shared assets) and after adding skills, agents, or commands. Options: `--linkup` skips the harness-level symlinks (`~/.claude`, `~/.config/opencode`) and only does per-item links plus pruning; `--harness claude` or `--harness opencode` (repeatable, `all` allowed) limits work to selected harnesses, including their profile dirs. Restart opencode and Claude Code afterward; config is not hot-reloaded.
+`link.sh` is idempotent, refuses to clobber real files, and prunes stale links pointing into the hub. Run it after cloning (required: harness links for all shared assets) and after adding skills, agents, or commands. Options: `--linkup` skips the harness-level symlinks (`~/.claude`, `~/.config/opencode`) and only does per-item links plus pruning; `--harness claude` or `--harness opencode` (repeatable, `all` allowed) limits work to selected harnesses, including their profile dirs. Restart opencode (`opencode service restart`) and Claude Code afterward.
 
 ## Ignored state
 

@@ -354,7 +354,7 @@ done
 # profiles.sh defines one alias per listed harness
 aliases="$(AGENTS_HUB="$H4" bash -c 'shopt -s expand_aliases; source "$1"; alias' _ "$ROOT/scripts/profiles.sh")"
 if printf '%s\n' "$aliases" | grep -q "claude-blender=.*CLAUDE_CONFIG_DIR=.*/harnesses/claude/profiles/blender" \
-  && printf '%s\n' "$aliases" | grep -q "opencode-blender=.*OPENCODE_CONFIG_DIR=" \
+  && printf '%s\n' "$aliases" | grep -q "opencode-blender=.*OPENCODE_CONFIG_DIR=.*opencode --standalone" \
   && ! printf '%s\n' "$aliases" | grep -q "solo"; then
   pass "profiles.sh defines launchers"
 else

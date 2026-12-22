@@ -3,6 +3,10 @@ bun.lock
 package.json
 package-lock.json
 
+# opencode 2 runtime config; service.json can hold the server password
+service.json
+cli.json
+
 # Profile configs seeded by link.sh from opencode.json + opencode.template.json
 profiles/*/opencode.json
 
